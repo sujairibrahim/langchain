@@ -1293,9 +1293,10 @@ def _convert_message_to_dict(message: BaseMessage) -> dict[str, Any]:  # noqa: C
         # Filter out non-text blocks from list content
         if isinstance(message.content, list):
             text_blocks = [
-                block
+                {"type": "text", "text": block} if isinstance(block, str) else block
                 for block in message.content
-                if isinstance(block, dict) and block.get("type") == "text"
+                if isinstance(block, str)
+                or (isinstance(block, dict) and block.get("type") == "text")
             ]
             message_dict["content"] = text_blocks or ""
         if message.tool_calls or message.invalid_tool_calls:

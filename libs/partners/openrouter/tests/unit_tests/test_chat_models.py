@@ -1892,6 +1892,30 @@ class TestMessageConversion:
         result = _convert_message_to_dict(msg)
         assert result["content"] == [{"type": "text", "text": "Hello"}]
 
+    def test_ai_message_with_list_of_strings_keeps_text(self) -> None:
+        """Test that plain string items in AIMessage list content are kept."""
+        msg = AIMessage(content=["The answer ", "is 42."])
+        result = _convert_message_to_dict(msg)
+        assert result["content"] == [
+            {"type": "text", "text": "The answer "},
+            {"type": "text", "text": "is 42."},
+        ]
+
+    def test_ai_message_with_mixed_string_and_block_content(self) -> None:
+        """Test that string items and text blocks are both kept, in order."""
+        msg = AIMessage(
+            content=[
+                "Hello ",
+                {"type": "text", "text": "world"},
+                {"type": "image_url", "image_url": {"url": "http://example.com"}},
+            ]
+        )
+        result = _convert_message_to_dict(msg)
+        assert result["content"] == [
+            {"type": "text", "text": "Hello "},
+            {"type": "text", "text": "world"},
+        ]
+
 
 # ===========================================================================
 # _create_chat_result tests
