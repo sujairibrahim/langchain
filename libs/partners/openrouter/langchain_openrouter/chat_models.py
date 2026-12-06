@@ -463,6 +463,19 @@ class ChatOpenRouter(BaseChatModel):
                 ),
                 retry_connection_errors=True,
             )
+        else:
+            # Without an explicit config the SDK falls back to its own default
+            # (backoff on 5XX for up to an hour), so disable retries explicitly.
+            client_kwargs["retry_config"] = RetryConfig(
+                strategy="none",
+                backoff=BackoffStrategy(
+                    initial_interval=0,
+                    max_interval=0,
+                    exponent=1,
+                    max_elapsed_time=0,
+                ),
+                retry_connection_errors=False,
+            )
         return openrouter.OpenRouter(**client_kwargs)
 
     @model_validator(mode="after")

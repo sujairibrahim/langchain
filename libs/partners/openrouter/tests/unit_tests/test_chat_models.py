@@ -2633,7 +2633,7 @@ class TestErrorPaths:
             _make_model(model_kwargs={"model_name": "some-model"})
 
     def test_max_retries_zero_disables_retries(self) -> None:
-        """Test that max_retries=0 does not configure retry."""
+        """Test that max_retries=0 overrides the SDK's default retry policy."""
         with patch("openrouter.OpenRouter") as mock_cls:
             mock_cls.return_value = MagicMock()
             ChatOpenRouter(
@@ -2642,7 +2642,9 @@ class TestErrorPaths:
                 max_retries=0,
             )
             call_kwargs = mock_cls.call_args[1]
-            assert "retry_config" not in call_kwargs
+            retry_config = call_kwargs["retry_config"]
+            assert retry_config.strategy == "none"
+            assert retry_config.retry_connection_errors is False
 
     def test_max_retries_scales_elapsed_time(self) -> None:
         """Test that max_retries value scales max_elapsed_time."""
