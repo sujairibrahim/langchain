@@ -4914,6 +4914,30 @@ def test_tool_search_is_builtin_tool() -> None:
     assert not _is_builtin_tool(regular_tool)
 
 
+def test_convert_to_anthropic_tool_without_description() -> None:
+    """Anthropic tool dicts without `description` keep their optional fields.
+
+    Regression test for https://github.com/langchain-ai/langchain/issues/42331.
+    """
+    tool = {
+        "name": "run_sql",
+        "input_schema": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
+        },
+        "allowed_callers": ["code_execution_20250825"],
+        "cache_control": {"type": "ephemeral"},
+        "defer_loading": True,
+        "strict": True,
+    }
+    assert convert_to_anthropic_tool(tool) == tool
+
+    model = ChatAnthropic(model=MODEL_NAME)  # type: ignore[call-arg]
+    bound = model.bind_tools([tool])
+    assert bound.kwargs["tools"] == [tool]  # type: ignore[attr-defined]
+
+
 def test_advisor_is_builtin_tool() -> None:
     """Test that advisor_ tools are recognized as built-in and pass through bind_tools.
 
